@@ -24,7 +24,8 @@ export class FilaComponent implements OnInit, OnDestroy {
   filas: SituacaoFila[] = [];
   agendamentoSelecionado: number | null = null;
   prioridadeSelecionada = '';
-  prioridades = ['Gestante', 'Lactante', 'Pessoa com criança de colo', 'Pessoa com deficiência', 'Obeso'];
+  prioridades = ['Idoso (60+)', 'Gestante', 'Lactante', 'Pessoa com criança de colo', 'Pessoa com deficiência',
+    'Pessoa com autismo (TEA)', 'Obeso'];
   private atualizacao?: ReturnType<typeof setInterval>;
 
   constructor(
@@ -84,7 +85,10 @@ export class FilaComponent implements OnInit, OnDestroy {
         this.mensagem(item ? `Chamando senha ${item.senha}: ${item.nomePaciente}` : 'Fila vazia');
         this.carregarFilas();
       },
-      error: () => this.mensagem('Erro ao chamar próximo')
+      error: err => {
+        this.mensagem(err.error?.erro || 'Erro ao chamar próximo');
+        this.carregarFilas();
+      }
     });
   }
 

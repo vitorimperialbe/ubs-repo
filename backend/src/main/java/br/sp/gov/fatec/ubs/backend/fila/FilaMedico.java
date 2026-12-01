@@ -9,8 +9,8 @@ import java.util.Queue;
  * Fila de atendimento de UM médico.
  *
  * Usa duas FILAS (FIFO - o primeiro que chega é o primeiro a ser chamado):
- *  - preferencial: idosos (60+), pessoas com deficiência e prioridades informadas na recepção
- *  - normal: demais pacientes
+ *  - preferencial: pacientes que a recepção marcou com uma prioridade no check-in
+ *  - normal: demais pacientes (prioridade "Nenhuma")
  *
  * Regra de chamada: a fila preferencial tem prioridade, mas depois de
  * {@value #MAX_PREFERENCIAIS_SEGUIDOS} chamadas preferenciais seguidas, se houver alguém
@@ -40,8 +40,14 @@ public class FilaMedico {
     /**
      * Tira o próximo paciente do COMEÇO da fila (dequeue), seguindo a regra 2 preferenciais : 1 normal.
      * Retorna null se não houver ninguém esperando.
+     * Não deixa chamar enquanto alguém está em atendimento: senão esse paciente
+     * se perderia (não daria para finalizar e ele voltaria para o check-in).
      */
     public ItemFila chamarProximo() {
+        if (emAtendimento != null) {
+            throw new IllegalStateException("Finalize o atendimento de " + emAtendimento.getNomePaciente()
+                    + " (" + emAtendimento.getSenha() + ") antes de chamar o próximo");
+        }
         boolean podeChamarPreferencial = !preferencial.isEmpty()
                 && (preferenciaisSeguidos < MAX_PREFERENCIAIS_SEGUIDOS || normal.isEmpty());
 
@@ -93,6 +99,11 @@ public class FilaMedico {
         }
         return ordem;
     }
+
+    /** Pacientes da fila preferencial, na ordem de chegada (cópia, não altera a fila). */
+    public List<ItemFila> listaPreferencial() { return new ArrayList<>(preferencial); }
+    /** Pacientes da fila normal, na ordem de chegada (cópia, não altera a fila). */
+    public List<ItemFila> listaNormal() { return new ArrayList<>(normal); }
 
     public ItemFila getEmAtendimento() { return emAtendimento; }
     public int tamanhoPreferencial() { return preferencial.size(); }
